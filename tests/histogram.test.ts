@@ -70,3 +70,17 @@ test("summary shares are fractions of the total", () => {
   const total = summary.reduce((sum, row) => sum + row.share, 0);
   assert.ok(Math.abs(total - 1) < 1e-9);
 });
+
+test("bytes accumulate inside one cell", () => {
+  const rows = fill(new Histogram()).rows((row) => row.status === 200 && row.bucket === "2023-10-12T13:55");
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].bytes, 612);
+  assert.equal(rows[0].count, 1);
+});
+
+test("empty histogram yields no rows", () => {
+  const histogram = new Histogram();
+  assert.equal(histogram.size, 0);
+  assert.deepEqual(histogram.rows(), []);
+  assert.deepEqual(histogram.summary(), []);
+});
